@@ -60,7 +60,7 @@ npm run start
 
 ### 前端微模块
 
-先映射欲提升为微模块的前端模块，再载入你的前端应用
+先映射预提升为微模块的前端模块，再载入你的前端应用
 
 ```ts
 import { preFetchLib } from 'hel-micro';
