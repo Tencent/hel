@@ -1,5 +1,5 @@
-import app from 'at/core/app';
 import { getSignSecStr } from 'at/configs/rainbowConf';
+import app from 'at/core/app';
 import { changeIsStartedTrue, isLocal } from 'at/utils/deploy';
 import * as localCtrl from 'controllers/local';
 import debugMod from 'debug';

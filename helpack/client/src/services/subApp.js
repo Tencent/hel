@@ -4,6 +4,7 @@
 import { SEC_STR } from 'configs/constant';
 import http from 'services/http';
 import { signUrl, signUrlByName } from 'services/shared/sign';
+import { genNonceStr } from 'utils/str';
 import { purify, safeParse } from 'utils/object';
 import { signMD5 } from 'utils/sign';
 
@@ -80,8 +81,10 @@ export async function getSubApp(appName) {
 
 export async function getSubAppToken(appName) {
   const timestamp = Date.now();
-  let url = `/api/v1/app/info/getSubAppToken?name=${appName}&timestamp=${timestamp}`;
-  url = signUrlByName(url, appName, timestamp);
+  const nonce = genNonceStr(32);
+  const sig = signMD5(`${appName}_${timestamp}_${nonce}_${SEC_STR}`);
+  const url = `/api/v1/app/info/getSubAppToken?name=${appName}`
+    + `&timestamp=${timestamp}&nonce=${nonce}&sig=${sig}`;
   const ret = await http.get(url, '', { check: false, returnLogicData: false });
   if (parseInt(ret.code, 10) !== 0) {
     throw new Error(ret.msg);

@@ -184,9 +184,9 @@ export const getSubApp: TControllerRet<any, any, any, Promise<nsModel.SubAppInfo
 };
 
 export const getSubAppToken: TController<any> = async (ctx) => {
-  const { name: appName, timestamp, nonce } = ctx.query;
-  // 校验时间戳与签名随机串，防止绕过前端直接调用拉取 appToken
-  appShare.checkCommon(appName, nonce, timestamp);
+  const { name: appName, timestamp, nonce, sig } = ctx.query;
+  // 验签防伪 + 随机 nonce 一次性占位，防止绕过前端直接调用或窗口内重放拉取 appToken
+  await appShare.checkOnceNonce(appName, nonce, sig, timestamp);
   const subApp = await ctx.services.app.getAppByName(appName, { shouldHideToken: false });
   const rtx = ctx.pipes.getRtxName();
   if (!subApp) {

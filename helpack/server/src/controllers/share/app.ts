@@ -7,6 +7,8 @@ import { ISubApp } from 'hel-types';
 import { has } from 'lodash';
 import * as appSrv from 'services/app';
 import * as classInfoSrv from 'services/classInfo';
+import * as redisSrv from 'services/redis';
+import * as signSrv from 'services/share/sign';
 
 const { HEL_ERR_NONCE_INVALID } = errCode;
 
@@ -77,6 +79,37 @@ export function checkCommon(str: string, nonce: string, timestamp: string | numb
   checkTimestamp(timestamp);
   const serverNonce = appSrv.signStrCommon(str, timestamp);
   checkNonce(nonce, serverNonce);
+}
+
+/**
+ * 一次性请求校验：验签防伪/防篡改 + Redis NX 占位防重放。
+ * 与 checkCommon 的区别是 nonce 由前端随机生成，sig 把 nonce 一并签入，
+ * 后端还原的是 sig 而非 nonce，再用 nonce 作 key 占位，时间窗口内重复请求会被拒绝。
+ */
+export async function checkOnceNonce(
+  str: string,
+  nonce: string,
+  sig: string,
+  timestamp: string | number,
+  ttl = 10,
+) {
+  if (!nonce || !sig || typeof nonce !== 'string') {
+    throw new HelError('nonce or sig missing', HEL_ERR_NONCE_INVALID);
+  }
+  // 校验时间戳应当未超时
+  checkTimestamp(timestamp);
+  // 还原签名，校验请求未被篡改（sig 覆盖 name/timestamp/nonce）
+  const serverSig = signSrv.signStrOnce(str, timestamp, nonce);
+  checkNonce(sig, serverSig);
+  // 用 nonce 作 key 原子占位，SET NX 成功返回 'OK'，重复请求返回 null
+  const result = await redisSrv.saveCache(`nonce:${nonce}`, 1, {
+    expireValue: ttl,
+    expireMode: 'EX',
+    setMode: 'NX',
+  });
+  if (result !== 'OK') {
+    throw new HelError('nonce replayed', HEL_ERR_NONCE_INVALID);
+  }
 }
 
 export function checkAppName(name: string, label = 'sub_app_name') {

@@ -163,7 +163,7 @@ export const updateSubApp = async (ctx: ICuteExpressCtx) => {
     const data = { modName: toUpdate.name, channel: biz.CHANNEL_APP_INFO_CHANGED };
     notifySDKMetaChanged(toUpdate.name, data);
     console.log('[Local Mode] Socket notification sent:', data);
-  } catch (err) {
+  } catch (err: any) {
     // 本地环境如果 socket 未初始化，不中断流程
     console.warn('[Local Mode] Socket notification failed:', err.message);
   }
