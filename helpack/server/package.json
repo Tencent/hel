@@ -5,7 +5,7 @@
   "scripts": {
     "build": "cross-env node ./scripts/replaceToRelativePath.js && tsc -p ./tsconfigForBuild.json",
     "start": "npm run start:local",
-    "start:local": "cross-env IS_LOCAL_MODE=true IS_SIMPLE_SERVER=0 node ./build/index.js",
+    "start:local": "cross-env IS_LOCAL_MODE=true IS_SIMPLE_SERVER=0 HELPACK_SIGN_SEC_STR=test node ./build/index.js",
     "start:full": "cross-env IS_SIMPLE_SERVER=0 node ./build/index.js",
     "start:simple": "cross-env node ./build/index.js",
     "[[start hint]]": "your must execute build before execute start"

@@ -110,7 +110,7 @@ export function checkAppName(name: string, label = 'sub_app_name') {
   }
 }
 
-export function checkCommonNonce(query) {
+export function checkCommonNonce(query: any) {
   const { timestamp, nonce } = query;
   checkTimestamp(timestamp);
   const serverNonce = appSrv.signCommon(timestamp);

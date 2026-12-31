@@ -79,7 +79,10 @@ export async function getSubApp(appName) {
 }
 
 export async function getSubAppToken(appName) {
-  const ret = await http.get(`/api/v1/app/info/getSubAppToken?name=${appName}`, '', { check: false, returnLogicData: false });
+  const timestamp = Date.now();
+  let url = `/api/v1/app/info/getSubAppToken?name=${appName}&timestamp=${timestamp}`;
+  url = signUrlByName(url, appName, timestamp);
+  const ret = await http.get(url, '', { check: false, returnLogicData: false });
   if (parseInt(ret.code, 10) !== 0) {
     throw new Error(ret.msg);
   }

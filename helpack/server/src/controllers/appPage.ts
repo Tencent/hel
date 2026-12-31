@@ -10,8 +10,14 @@ const verMaxLen = 120;
  */
 export const loadSubApp: TController = async (ctx) => {
   const { params, query } = ctx;
-  const { scope, appName } = params;
+  const { scope } = params;
+  let { appName } = params;
   let queryVerTag = query.version || query.ver || '';
+  if (appName.includes('@')) {
+    const [name, ver] = appName.split('@');
+    appName = name;
+    queryVerTag = ver;
+  }
   queryVerTag = xss.inHTMLData(queryVerTag);
 
   if (queryVerTag && (queryVerTag.length > verMaxLen || !regs.versionTagReg.test(queryVerTag))) {

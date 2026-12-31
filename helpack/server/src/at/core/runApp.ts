@@ -1,4 +1,5 @@
 import app from 'at/core/app';
+import { getSignSecStr } from 'at/configs/rainbowConf';
 import { changeIsStartedTrue, isLocal } from 'at/utils/deploy';
 import * as localCtrl from 'controllers/local';
 import debugMod from 'debug';
@@ -10,6 +11,10 @@ const debug = debugMod('manager:server');
 /** Get port from environment and store in Express. */
 const port = normalizePort(process.env.PORT || '7777');
 app.set('port', port);
+
+if (!getSignSecStr()) {
+  throw new Error('start helpack server failed, missing HELPACK_SIGN_SEC_STR');
+}
 
 /** Create HTTP server. */
 const server = http.createServer(app);

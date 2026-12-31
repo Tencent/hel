@@ -89,8 +89,8 @@ export default function Factory(sequelize: Sequelize) {
       sequelize,
       modelName: 'ClassInfo',
       tableName: 't_class_info',
-      updatedAt: 'ctime',
-      createdAt: 'mtime',
+      updatedAt: 'mtime',
+      createdAt: 'ctime',
     },
   );
   return ClassInfo;

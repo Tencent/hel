@@ -184,7 +184,9 @@ export const getSubApp: TControllerRet<any, any, any, Promise<nsModel.SubAppInfo
 };
 
 export const getSubAppToken: TController<any> = async (ctx) => {
-  const appName = ctx.query.name;
+  const { name: appName, timestamp, nonce } = ctx.query;
+  // 校验时间戳与签名随机串，防止绕过前端直接调用拉取 appToken
+  appShare.checkCommon(appName, nonce, timestamp);
   const subApp = await ctx.services.app.getAppByName(appName, { shouldHideToken: false });
   const rtx = ctx.pipes.getRtxName();
   if (!subApp) {
@@ -283,7 +285,7 @@ export const getSubAppAndItsVersionJsonp = async (ctx: ICuteExpressCtx) => {
   try {
     const ret = await getSubAppAndItsVersion(ctx);
     return ctx.jsonp(ret);
-  } catch (err) {
+  } catch (err: any) {
     return ctx.jsonpCode(null, '404', err.message);
   }
 };
@@ -292,7 +294,7 @@ export const batchGetSubAppAndItsVersionJsonp = async (ctx: ICuteExpressCtx) => 
   try {
     const ret = await batchGetSubAppAndItsVersion(ctx);
     return ctx.jsonp(ret);
-  } catch (err) {
+  } catch (err: any) {
     return ctx.jsonpCode(null, '404', err.message);
   }
 };
@@ -327,7 +329,7 @@ export const getSubAppAndItsFullVersionJsonp = async (ctx: ICuteExpressCtx) => {
   try {
     const ret = await getSubAppAndItsFullVersion(ctx);
     return ctx.jsonp(ret);
-  } catch (err) {
+  } catch (err: any) {
     return ctx.jsonpCode(null, '404', err.message);
   }
 };
@@ -336,7 +338,7 @@ export const batchGetSubAppAndItsFullVersionJsonp = async (ctx: ICuteExpressCtx)
   try {
     const ret = await batchGetSubAppAndItsFullVersion(ctx);
     return ctx.jsonp(ret);
-  } catch (err) {
+  } catch (err: any) {
     return ctx.jsonpCode(null, '404', err.message);
   }
 };
@@ -472,7 +474,7 @@ export const getSubAppVersionJsonp: TController = async (ctx) => {
       return ctx.jsonpCode(null, '404');
     }
     return ctx.jsonp(ret);
-  } catch (err) {
+  } catch (err: any) {
     return ctx.jsonpCode(null, '404', err.message);
   }
 };

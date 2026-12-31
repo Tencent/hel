@@ -35,7 +35,7 @@ exports.buildSrvModToHelDist = function (isServerModOneBundle) {
   if (!fs.existsSync(srvModCopyTo)) {
     fs.mkdirSync(srvModCopyTo, { recursive: true });
   }
-  shell.exec('start to copy hel srv mode build assets...');
+  helMonoLog('start to copy hel srv mode build assets...');
 
   if (isOneBundle) {
     // 基于 tsup 构建时，除了 index.js，还可能存在一些 chunk.js，所以这里遍历处理，而不能单纯的取 index.js

@@ -53,7 +53,7 @@ export function getApiHelperToken() {
  * 支持随时在七彩石修改。
  */
 export function getSignSecStr() {
-  return getHelpackConf().signSecStr || 'xc_is_cool_bilibalaweiwei';
+  return getHelpackConf().signSecStr || process.env.HELPACK_SIGN_SEC_STR;
 }
 
 /**

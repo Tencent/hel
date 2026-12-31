@@ -47,15 +47,11 @@ export const HEL_REMOTE_VUE_CASE = 'https://tnfe.gtimg.com/image/snddrqs0o9_1652
 export const DEMO_EDITOR_BG = 'https://tnfe.gtimg.com/image/li4ag50scc_1653811070745.png';
 
 export const APP_CARD_GRAY = 'TODO:app-card-gray-demo-image';
-
-const localSec = 'xc_is_cool_bilibalaweiwei';
 // 定义密文和密钥
-const encrypedStr = window.__HELPACK_SECSTR__ || localSec;
+const encrypedStr = window.__HELPACK_SECSTR__ || '';
 let plaintext = '';
 
-if (encrypedStr === localSec) {
-  plaintext = localSec;
-} else {
+if (encrypedStr) {
   const mixedKey = 'ayxfbrysVczsIVjsgo';
   const key = mixedKey.replace('x', '').replace('y', '').replace('z', '');
   // 设置解密选项
